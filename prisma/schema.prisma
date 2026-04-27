@@ -28,6 +28,7 @@ model MeetingRoom {
   bookings  MeetingBooking[]
 
   @@index([unitId], map: "idx_room_unit")
+  @@unique([unitId, name], map: "uk_room_unit_name")
   @@map("meeting_rooms")
 }
 

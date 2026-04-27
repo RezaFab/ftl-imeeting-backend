@@ -57,3 +57,72 @@ npm run dev -- --port 5173
 ```
 
 Catatan: backend hanya mengizinkan CORS dari `http://localhost:5173`.
+
+## Contoh Endpoint Meeting Rooms
+
+### POST `/meeting-rooms`
+
+Request:
+```json
+{
+  "unitId": "u_001",
+  "name": "Ruang Anggrek",
+  "capacity": 14
+}
+```
+
+Sukses `201`:
+```json
+{
+  "data": {
+    "id": "r_006",
+    "unitId": "u_001",
+    "name": "Ruang Anggrek",
+    "capacity": 14
+  }
+}
+```
+
+Gagal validasi `400`:
+```json
+{
+  "message": "capacity must be a number greater than 0"
+}
+```
+
+Gagal konflik `409`:
+```json
+{
+  "message": "room name already exists in the same unit"
+}
+```
+
+### PUT `/meeting-rooms/:id`
+
+Request:
+```json
+{
+  "unitId": "u_002",
+  "name": "Ruang Borobudur A",
+  "capacity": 16
+}
+```
+
+Sukses `200`:
+```json
+{
+  "data": {
+    "id": "r_002",
+    "unitId": "u_002",
+    "name": "Ruang Borobudur A",
+    "capacity": 16
+  }
+}
+```
+
+Gagal tidak ditemukan `404`:
+```json
+{
+  "message": "meeting room with id r_999 was not found"
+}
+```
