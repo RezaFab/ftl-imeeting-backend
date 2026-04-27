@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Unit {
+  id        String          @id @db.VarChar(20)
+  name      String          @db.VarChar(120)
+  rooms     MeetingRoom[]
+  bookings  MeetingBooking[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@map("units")
+}
+
+model MeetingRoom {
+  id        String           @id @db.VarChar(20)
+  unitId    String           @db.VarChar(20)
+  name      String           @db.VarChar(120)
+  capacity  Int
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  unit      Unit             @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  bookings  MeetingBooking[]
+
+  @@index([unitId], map: "idx_room_unit")
+  @@map("meeting_rooms")
+}
+
+model ConsumptionType {
+  id        String                     @id @db.VarChar(40)
+  label     String                     @db.VarChar(120)
+  createdAt DateTime                   @default(now())
+  updatedAt DateTime                   @updatedAt
+  bookings  MeetingBookingConsumption[]
+
+  @@map("consumption_types")
+}
+
+model MeetingBooking {
+  id                String                     @id @db.VarChar(20)
+  unitId            String                     @db.VarChar(20)
+  roomId            String                     @db.VarChar(20)
+  meetingDate       String                     @db.VarChar(10)
+  startTime         String                     @db.VarChar(5)
+  endTime           String                     @db.VarChar(5)
+  participantCount  Int
+  consumptionAmount Int
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+  unit              Unit                       @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  room              MeetingRoom                @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  consumptions      MeetingBookingConsumption[]
+
+  @@index([roomId, meetingDate, startTime, endTime], map: "idx_booking_room_schedule")
+  @@index([unitId], map: "idx_booking_unit")
+  @@map("meeting_bookings")
+}
+
+model MeetingBookingConsumption {
+  bookingId         String          @db.VarChar(20)
+  consumptionTypeId String          @db.VarChar(40)
+  booking           MeetingBooking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  consumptionType   ConsumptionType @relation(fields: [consumptionTypeId], references: [id], onDelete: Restrict)
+
+  @@id([bookingId, consumptionTypeId])
+  @@map("meeting_booking_consumptions")
+}
